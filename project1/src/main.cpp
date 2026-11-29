@@ -11,38 +11,36 @@ Purpose: Project 1, Blackjack
 #include <cstring> 
 #include "Shoe.h"
 #include "Card.h"
+#include "Hand.h"
 //#include "Game.h"
 using namespace std;
 
 int main(){
-    unsigned seed = static_cast<unsigned>(time(nullptr));
+        Hand soft;
+    soft.add(Card(1, Suit::Hearts));
+    soft.add(Card(6, Suit::Clubs));
+    cout << soft.show() << endl;                // [Ah][6c] (17 soft)
 
-    Shoe shoe(1, seed); //1 deck
-    cout << "remaining: " << shoe.remaining() << endl;
+    soft.add(Card(9, Suit::Spades));
+    cout << soft.show() << endl;                // [Ah][6c][9s] (16)
 
-           for (int i = 0; i < 5; ++i) {
-        Card c = shoe.deal();
-        cout << "dealt " << c.toString()
-             << "  value " << c.value()
-             << "  up " << c.upValue()
-             << "  hilo " << c.hiLo() << endl;
-        shoe.discardCard(c);
-    }
-        cout << "remaining: " << shoe.remaining() << endl;
-    cout << "discarded: " << shoe.discardCount() << endl;
+    Hand bj;
+    bj.add(Card(1, Suit::Spades));
+    bj.add(Card(13, Suit::Hearts));
+    cout << bj.show() << " bj " << bj.isBlackjack() << endl;   // (21 soft) bj 1
+    cout << bj.show(true) << endl;              // [As][??]
 
-    shoe.reshuffle();
-    cout << "after reshuffle: " << shoe.remaining() << endl;
+    Hand pair(20);
+    pair.add(Card(8, Suit::Clubs));
+    pair.add(Card(8, Suit::Diamonds));
+    cout << "split " << pair.canSplit() << ", pair value " << pair.pairValue() << endl;   // split 1, pair value 8
 
-    Card a(1, Suit::Hearts), b(1, Suit::Spades), k(13, Suit::Hearts);
-    cout << "Ah == Ah: " << (a == a) << endl;   // expect 1
-    cout << "Ah == As: " << (a == b) << endl;   // expect 0
-    cout << "Ah <  As: " << (a < b) << endl;    // expect 1
-    cout << "Kh <  Ah: " << (k < a) << endl;    // expect 0
+    Hand bust;
+    bust.add(Card(10, Suit::Clubs));
+    bust.add(Card(12, Suit::Hearts));
+    bust.add(Card(5, Suit::Spades));
+    cout << bust.show() << " bust " << bust.isBust() << endl;  // (25) bust 1
 
-    cout << a.toString() << " value " << a.value() << " up " << a.upValue()
-    << " hilo " << a.hiLo() << endl;   // expect [Ah] value 1 up 11 hilo -1
-    
     return 0;
 }
 
