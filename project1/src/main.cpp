@@ -32,5 +32,10 @@ int main(){
         shoe.reshuffle();
     cout << "after reshuffle: " << shoe.remaining() << endl;   // expect 52
 
+            cout << "dealt " << c.toString()
+             << "  value " << c.value()
+             << "  up " << c.upValue()
+             << "  hilo " << c.hiLo() << endl;
+
 
 }
