@@ -5,7 +5,6 @@
 
 #ifndef CARD_H
 #define CARD_H
-
 #include <string>
 
 enum class Suit { Clubs, Diamonds, Hearts, Spades };
