@@ -1,0 +1,5 @@
+blackjack
+*.o
+build/
+dist/
+.DS_Store
