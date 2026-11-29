@@ -14,19 +14,22 @@ Purpose: Project 1, Blackjack
 #include "Hand.h"
 #include "Dealer.h"
 #include "Player.h"
+#include "Strategy.h"
 //#include "Game.h"
 using namespace std;
 
 int main(){    Dealer d;
-        Player p("Josh", 1000, false);
-    cout << p.describe() << endl;// Josh (human) $1000
-    p.placeBet(20);
-    cout << "after bet: $" << p.getBankroll() << ", hands " << p.handCount() << endl;   // $980, 1
-    p.adjust(40);                                     // win pays 2x
-    cout << "after win: $" << p.getBankroll() << ", net " << p.net() << endl;          // $1020, net 20
-    cout << "bad bet ok? " << p.placeBet(5000) << endl;                                 // 0
+    Strategy st;
+    Hand h16;  h16.add(Card(10, Suit::Clubs)); h16.add(Card(6, Suit::Hearts));
+    Hand s18;  s18.add(Card(1, Suit::Clubs));  s18.add(Card(7, Suit::Hearts));
+    Hand p8;   p8.add(Card(8, Suit::Clubs));   p8.add(Card(8, Suit::Hearts));
+    Hand h11;  h11.add(Card(6, Suit::Clubs));  h11.add(Card(5, Suit::Hearts));
 
-    Player b("Bot-1", 1000, true);
-    cout << b.describe() << endl;                     // Bot-1 (bot) $1000
+    cout << "16 vs 10: " << Strategy::actionName(st.advise(h16, 10, true, false)) << endl;  // hit
+    cout << "16 vs 6:  " << Strategy::actionName(st.advise(h16, 6, true, false)) << endl;   // stand
+    cout << "A7 vs 5:  " << Strategy::actionName(st.advise(s18, 5, true, false)) << endl;   // double down
+    cout << "A7 vs 5 no dbl: " << Strategy::actionName(st.advise(s18, 5, false, false)) << endl; // stand
+    cout << "8,8 vs 10: " << Strategy::actionName(st.advise(p8, 10, true, true)) << endl;   // split
+    cout << "11 vs 6:  " << Strategy::actionName(st.advise(h11, 6, true, false)) << endl;  
 }
 
