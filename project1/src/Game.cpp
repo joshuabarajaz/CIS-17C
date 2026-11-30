@@ -308,16 +308,6 @@ list<string> Game::collectBets() {
 }
 
 void Game::dealInitial(const list<string> &inRound) {
-        // test only: force split aces
-    if (roundNum == 1) {
-        Hand &h = players.at(inRound.front()).getHands().front();
-        int bet = h.getBet();
-        list<Card> old = h.takeCards();
-        for_each(old.begin(), old.end(), [this](const Card &c) { shoe.discardCard(c); });
-        h = Hand(bet);
-        h.add(Card(1, Suit::Hearts));
-        h.add(Card(1, Suit::Spades));
-    }
     holeCounted = false;
     for (int pass = 0; pass < 2; ++pass) {
         for (list<string>::const_iterator it = inRound.begin(); it != inRound.end(); ++it) {
@@ -330,7 +320,6 @@ void Game::dealInitial(const list<string> &inRound) {
 void Game::offerInsurance(const list<string> &inRound) {
     if (!dealer.showsAce()) return;
     cout << "\n  Dealer shows an ace. Insurance costs half your bet and pays 2:1.\n";
-
     for (list<string>::const_iterator it = inRound.begin(); it != inRound.end(); ++it) {
         Player &p = players.at(*it);
         int cost = p.getHands().front().getBet() / 2;
