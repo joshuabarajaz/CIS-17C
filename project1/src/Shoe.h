@@ -29,6 +29,10 @@ class Shoe {
         bool needsShuffle() const; //25% remaining
         int remaining() const;
         int discardCount() const;
+
+        void configure(int decks);
+        int getDecks() const { return numDecks; }
+        double decksLeft() const;
 };
 
 #endif

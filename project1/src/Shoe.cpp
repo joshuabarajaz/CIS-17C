@@ -63,3 +63,14 @@ bool Shoe::needsShuffle() const {
     // cut card at 75 percent dealt
     return remaining() < numDecks * 52 / 4;
 }
+
+void Shoe::configure(int decks) {
+    numDecks = decks;
+    build();
+    shuffle();
+}
+
+double Shoe::decksLeft() const {
+    double d = remaining() / 52.0;
+    return d < 0.5 ? 0.5 : d;
+}
