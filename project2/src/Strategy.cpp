@@ -10,7 +10,7 @@
 void Strategy::fillRow(Table &t, int total, const std::string &row) {
     // row[0] is dealer 2, row[9] is ace
     for (int i = 0; i < 10; ++i) {
-        t[std::make_pair(total, i + 2)] = row[i];
+        t.insert(total * 100 + (i + 2), row[i]);
     }
 }
 
@@ -48,12 +48,11 @@ Strategy::Strategy() {
 }
 
 char Strategy::advise(const Hand &h, int dealerUp, bool canDouble, bool canSplit) const {
-    Table::const_iterator it;
+    char found = ' ';   // filled in by find
 
     // splitting is checked first
     if (canSplit) {
-        it = pairs.find(std::make_pair(h.pairValue(), dealerUp));
-        if (it != pairs.end() && it->second == 'P') return 'p';
+        if (pairs.find(h.pairValue() * 100 + dealerUp, found) && found == 'P') return 'p';
     }
 
     int t = h.total();
@@ -61,8 +60,7 @@ char Strategy::advise(const Hand &h, int dealerUp, bool canDouble, bool canSplit
 
     char a = (t >= 17) ? 'S' : 'H';     // safe default
     const Table &table = h.isSoft() ? soft : hard;
-    it = table.find(std::make_pair(t, dealerUp));
-    if (it != table.end()) a = it->second;
+    if (table.find(t * 100 + dealerUp, found)) a = found;
 
     // fall back when doubling is blocked
     if (a == 'D') return canDouble ? 'd' : 'h';

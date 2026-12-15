@@ -7,21 +7,19 @@
 #ifndef STRATEGY_H
 #define STRATEGY_H
 
-#include <map>
 #include <string>
-#include <utility>
 #include "Hand.h"
+#include "HashTable.h"
 
 /*
  * table codes:
  *   H hit, S stand, P split
  *   D double, otherwise hit
  *   X double, otherwise stand
- * key is (player total, dealer upcard 2..11)
  */
 class Strategy {
 private:
-    typedef std::map<std::pair<int, int>, char> Table;
+    typedef HashTable<char> Table;
     Table hard;
     Table soft;
     Table pairs;

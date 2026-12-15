@@ -9,7 +9,7 @@
 #include "Game.h"
 using namespace std;
 
-int main() {
+int main(int argc, char* argv[]) {
     unsigned seed = static_cast<unsigned>(time(nullptr));
     Game game(seed);
 
