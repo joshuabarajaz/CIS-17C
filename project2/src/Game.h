@@ -12,10 +12,16 @@
 #include <queue>
 #include <set>
 #include <string>
+#include <vector>
 #include "Shoe.h"
 #include "Dealer.h"
 #include "Player.h"
 #include "Strategy.h"
+#include "Odds.h"
+#include "Sorts.h"
+#include "PlayerRecord.h"
+#include "AVLTree.h"
+#include "Lobby.h"
 
 // one player's result for one round
 struct RoundRecord {
@@ -23,6 +29,13 @@ struct RoundRecord {
     std::string player;
     int net;
     std::string result;
+
+    // worst result first, round and name break ties
+    bool operator<(const RoundRecord &o) const {
+        if (net != o.net) return net < o.net;
+        if (round != o.round) return round < o.round;
+        return player < o.player;
+    }
 };
 
 // thrown when input runs out
@@ -33,6 +46,7 @@ private:
     Shoe shoe;
     Dealer dealer;
     Strategy strat;
+    Lobby lobby;                            // casino floor graph
 
     std::map<std::string, Player> players;  // name to player
     std::list<std::string> seats;           // seating order
@@ -77,6 +91,10 @@ private:
     void showStats() const;
     void showHistory() const;
     void showCount() const;
+    void showLeaderboard() const;   // AVL tree of players
+    void showLosses() const;        // worst rounds, merge sorted
+    void showOdds() const;          // dealer bust chance by upcard
+    void showFloor() const;         // graph: nearest table and route
     double trueCount() const;
     int seatOf(const std::string &name) const;
     int activeCount() const;

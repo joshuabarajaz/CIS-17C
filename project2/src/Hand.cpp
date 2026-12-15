@@ -5,6 +5,8 @@
  */
 
 #include "Hand.h"
+#include "Odds.h"
+#include <vector>
 #include <algorithm>   
 #include <numeric>     
 #include <iterator>  
@@ -20,12 +22,10 @@ int Hand::hardTotal() const {
 }
 
 int Hand::total() const {
-    int hard = hardTotal();
-    long aces = std::count_if(cards.begin(), cards.end(),
-        [](const Card &c) { return c.isAce(); });
-    // one ace may count as 11
-    if (aces > 0 && hard + 10 <= 21) return hard + 10;
-    return hard;
+    // card values with aces as 1, then the recursion picks 1 or 11
+    std::vector<int> vals;
+    for (const Card &c : cards) vals.push_back(c.value());
+    return bestTotal(vals, 0, 0);
 }
 
 bool Hand::isSoft() const {

@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <iterator>
 #include <deque>
+#include <vector>
 #include <cctype>
 #include <cstdlib>
 #include <stdexcept>
@@ -27,7 +28,9 @@ static string lower(string s) {
 
 Game::Game(unsigned seed)
     : shoe(6, seed), roundNum(0), runningCount(0), minBet(10), maxBet(500),
-      humanSeats(0), botRounds(0), holeCounted(false) {}
+      humanSeats(0), botRounds(0), holeCounted(false) {
+    lobby.buildCasino();
+}
 
 string Game::readLine(const string &prompt) {
     cout << prompt;
@@ -162,15 +165,18 @@ void Game::run() {
             continue;
         }
 
-        const set<char> menu = {'n', 's', 'h', 'c', 'q'};
+        const set<char> menu = {'n', 's', 'h', 'c', 'l', 'o', 'f', 'q'};
         bool next = false;
         while (!next) {
-            char c = readChoice("\n[n]ext round, [s]tats, [h]istory, [c]ount, [q]uit: ", menu);
+            char c = readChoice("\n[n]ext round, [s]tats, [h]istory, [c]ount, [l]eaderboard, [o]dds, [f]loor, [q]uit: ", menu);
             switch (c) {
                 case 'n': next = true; break;
                 case 's': showStats(); break;
                 case 'h': showHistory(); break;
                 case 'c': showCount(); break;
+                case 'l': showLeaderboard(); break;
+                case 'o': showOdds(); break;
+                case 'f': showFloor(); break;
                 case 'q': return;
             }
         }
@@ -662,6 +668,106 @@ void Game::showCount() const {
     cout << '\n';
 }
 
+void Game::showLeaderboard() const {
+    vector<PlayerRecord> recs;
+    for (map<string, Player>::const_iterator it = players.begin(); it != players.end(); ++it) {
+        recs.push_back(PlayerRecord(it->first, it->second.net(), it->second.getStats().handsPlayed));
+    }
+
+    // sort two ways and check they agree
+    vector<PlayerRecord> viaQuick(recs);
+    mergeSort(recs);
+    quickSort(viaQuick);
+    bool agree = (recs.size() == viaQuick.size());
+    for (size_t i = 0; agree && i < recs.size(); ++i) {
+        if (!(recs[i] == viaQuick[i])) agree = false;
+    }
+
+    // inserting in sorted order is the worst case for a plain BST
+    AVLTree<PlayerRecord> tree;
+    for (size_t i = 0; i < recs.size(); ++i) tree.insert(recs[i]);
+
+    vector<PlayerRecord> ordered;
+    tree.collect(ordered);      // smallest net first
+
+    cout << "\n--- Leaderboard (AVL tree) ---\n";
+    int place = 1;
+    for (vector<PlayerRecord>::const_reverse_iterator it = ordered.rbegin();
+         it != ordered.rend(); ++it) {
+        cout << "  " << place++ << ". " << left << setw(10) << it->name << right
+             << setw(7) << money(it->net) << "  " << it->hands << " hands\n";
+    }
+    cout << "  tree: " << tree.size() << " nodes, height " << tree.height() << ", "
+         << tree.rotationCount() << " rotations, valid " << (tree.isValid() ? "yes" : "no") << '\n';
+    cout << "  merge sort and quicksort agree: " << (agree ? "yes" : "no") << '\n';
+}
+
+void Game::showLosses() const {
+    if (history.empty()) return;
+
+    vector<RoundRecord> all(history.begin(), history.end());
+    mergeSort(all);             // worst result first
+
+    cout << "\n  biggest losses of the session:\n";
+    int n = 0;
+    for (vector<RoundRecord>::const_iterator it = all.begin(); it != all.end() && n < 3; ++it, ++n) {
+        if (it->net >= 0) break;
+        cout << "    round " << setw(3) << it->round << "  " << left << setw(10) << it->player
+             << right << money(it->net) << "  (" << it->result << ")\n";
+    }
+    if (n == 0 || all.front().net >= 0) cout << "    none\n";
+}
+
+void Game::showOdds() const {
+    // cards still unseen, by blackjack value (10 covers T J Q K)
+    int decks = shoe.getDecks();
+    int left[11] = {0};
+    for (int v = 1; v <= 9; ++v) {
+        left[v] = 4 * decks - static_cast<int>(ranksSeen.count(v));
+    }
+    left[10] = 16 * decks - static_cast<int>(ranksSeen.count(10) + ranksSeen.count(11)
+             + ranksSeen.count(12) + ranksSeen.count(13));
+    int cards = 0;
+    for (int v = 1; v <= 10; ++v) cards += left[v];
+
+    cout << "\n--- Dealer bust chance by upcard ---\n";
+    cout << "  (from the " << cards << " cards not seen since the shuffle)\n";
+    for (int up = 2; up <= 11; ++up) {
+        int v = (up == 11) ? 1 : up;
+        if (left[v] == 0) continue;
+
+        int work[11];
+        for (int i = 0; i <= 10; ++i) work[i] = left[i];
+        work[v]--;              // the upcard is out of the shoe
+        double chance = (up == 11) ? dealerBustChance(11, true, work, cards - 1)
+                                   : dealerBustChance(up, false, work, cards - 1);
+        cout << "  dealer shows " << setw(2) << (up == 11 ? string("A") : to_string(up))
+             << "  busts " << fixed << setprecision(1) << chance * 100 << "%\n";
+    }
+}
+
+void Game::showFloor() const {
+    cout << "\n--- Casino floor ---\n";
+    lobby.print();
+
+    int start = 0;      // the entrance
+    int target = lobby.nearestOpen(start);
+    if (target < 0) {
+        cout << "  no open tables right now.\n";
+        return;
+    }
+    cout << "  nearest open table from " << lobby.nameOf(start) << ": "
+         << lobby.nameOf(target) << '\n';
+
+    vector<int> path;
+    int dist = lobby.shortestRoute(start, target, path);
+    cout << "  shortest walk (" << dist << " steps):";
+    for (size_t i = 0; i < path.size(); ++i) {
+        cout << (i ? " ->" : "") << ' ' << lobby.nameOf(path[i]);
+    }
+    cout << '\n';
+}
+
 void Game::showFinal() const {
     cout << "\n================ Final standings ================\n";
     cout << "  rounds played: " << roundNum << '\n';
@@ -713,4 +819,8 @@ void Game::showFinal() const {
              << right << money(it->net) << "  (" << it->result << ")\n";
     }
     if (n == 0) cout << "    none\n";
+
+    showLosses();
+    showLeaderboard();
+    showFloor();
 }
