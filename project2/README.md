@@ -1,40 +1,51 @@
-# Project 1: Blackjack
+# Project 2: Blackjack, Advanced Data Structures
 
 Joshua Barajas
 
-Console Blackjack in C++ for 1 to 4 human players and up to 4 bots.
-Bots use basic strategy and Hi-Lo card counting. Built with STL
-containers only, no `std::vector`.
+Extends the Project 1 console Blackjack in C++ with a hash table,
+recursion, recursive sorts, an AVL tree, and a graph.
 
 ## Build and run
 
 ```
 make
 ./blackjack
+./blackjack 7
 ```
 
+`./blackjack 7` uses a fixed seed, so the same shuffle repeats.
 `make clean` removes the executable.
 
-## Features
+## Verify
 
-- 1 to 8 deck shoe, reshuffles at the cut card
-- Hit, stand, double down, split (up to 4 hands), insurance
-- Blackjack pays 3:2, dealer stands on all 17s
-- `?` during your turn shows the basic strategy move
-- Between rounds: stats, history, and card count
+```
+g++ -std=c++17 -Wall -Wextra -Isrc tests/verify.cpp src/Card.cpp src/Hand.cpp src/Strategy.cpp src/Odds.cpp src/Lobby.cpp -o verify
+./verify
+```
+
+It should end with "All checks passed."
+
+## What was added
+
+| Topic | Where | Used for |
+|---|---|---|
+| Hash table (chaining) | `HashTable.h`, `Strategy.cpp` | Basic strategy lookups |
+| Recursion | `Odds.cpp`, `Hand.cpp` | Hand total with aces, dealer bust chance |
+| Recursive sorts | `Sorts.h` | Merge sort and quicksort on round results |
+| AVL tree | `AVLTree.h`, `PlayerRecord.h` | Leaderboard that stays balanced |
+| Graph | `Lobby.h`, `Lobby.cpp` | Casino floor map, BFS and Dijkstra |
+
+## New menu keys
+
+Between rounds: `[l]` leaderboard, `[o]` dealer bust odds, `[f]` casino floor.
 
 ## Files
 
 | Folder | Contents |
 |---|---|
-| `src/` | Source code (Card, Shoe, Hand, Participant, Player, Dealer, Strategy, Game, main) |
-| `docs/` | Project report (PDF and LaTeX) and screenshots |
+| `src/` | Source code |
+| `tests/` | `verify.cpp` and `make_outputs.sh` |
+| `docs/` | Project report (PDF) and screenshots |
 | `Makefile` | Build instructions |
 
-## STL used
-
-map, multimap, set, multiset, list, stack, queue, priority_queue, deque,
-iterators (const, reverse), and the algorithms shuffle, sort, find,
-find_if, for_each, accumulate, count_if.
-
-Full details are in `docs/Project1_Report.pdf`.
+Full details are in `docs/Barajas_Joshua_Project2_Report.pdf`.
